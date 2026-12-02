@@ -13,6 +13,20 @@ class DatasetInput(BaseModel):
     rows: list[Observation] = Field(min_length=1, max_length=5000)
 
 
+class SupplementInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    rows: list[Observation] = Field(min_length=1, max_length=500)
+
+
+class SupplementResult(BaseModel):
+    id: UUID
+    name: str
+    checksum: str
+    row_count: int
+    created_at: datetime
+    replaced_observation_ids: list[str]
+
+
 class DatasetItem(BaseModel):
     id: UUID
     name: str

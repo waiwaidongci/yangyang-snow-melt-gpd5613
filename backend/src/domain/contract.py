@@ -20,6 +20,9 @@ class Observation(BaseModel):
     exposure: str = Field(min_length=1, max_length=32, pattern=r"^[A-Za-z0-9._-]+$")
     elapsed_minutes: float = Field(ge=1, le=1440)
     starting_snow_cm: float = Field(ge=0.5, le=60)
+    # False when observation stopped before snow melted to half coverage: the
+    # elapsed minutes are then a right-censored lower bound, not a completion time.
+    melt_complete: bool = True
 
 
 class Parameters(BaseModel):

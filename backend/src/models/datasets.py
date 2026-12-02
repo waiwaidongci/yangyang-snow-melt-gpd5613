@@ -17,8 +17,20 @@ def insert(conn, name, checksum, rows, actor_id):
     return conn.execute(f"SELECT {SUMMARY} FROM datasets WHERE name=%s", (name,)).fetchone(), False
 
 
-def retrieve(conn, dataset_id):
-    return conn.execute("SELECT * FROM datasets WHERE id=%s", (dataset_id,)).fetchone()
+def retrieve(conn, dataset_id, lock=False):
+    statement = "SELECT * FROM datasets WHERE id=%s"
+    if lock == "share":
+        statement += " FOR SHARE"
+    elif lock:
+        statement += " FOR UPDATE"
+    return conn.execute(statement, (dataset_id,)).fetchone()
+
+
+def update_rows(conn, dataset_id, rows, checksum):
+    return conn.execute(
+        f"UPDATE datasets SET rows=%s, checksum=%s WHERE id=%s RETURNING {SUMMARY}",
+        (Jsonb(rows), checksum, dataset_id),
+    ).fetchone()
 
 
 def latest(conn, limit, offset):

@@ -8,7 +8,7 @@ from src.domain.contract import RESOURCE
 from src.enums import Role
 from src.errors import Problem
 from src.security import current_user, require
-from src.schemas.datasets import DatasetDetail, DatasetInput, DatasetItem
+from src.schemas.datasets import DatasetDetail, DatasetInput, DatasetItem, SupplementInput, SupplementResult
 from src.services import datasets
 
 
@@ -34,3 +34,20 @@ def ingest(data: DatasetInput, user=Depends(require(Role.ANALYST))):
 @router.get("/{dataset_id}", response_model=DatasetDetail)
 def inspect(dataset_id: UUID, _user=Depends(current_user)):
     return datasets.detail(dataset_id)
+
+
+@router.post("/{dataset_id}/supplements", response_model=SupplementResult)
+def supplement(dataset_id: UUID, data: SupplementInput, user=Depends(require(Role.ANALYST))):
+    if not write_allowed(f"supplement:{user['id']}", 12):
+        raise Problem(429, "supplement_limited", "Supplement quota reached.")
+    return datasets.supplement(dataset_id, data, user["id"])
+
+
+@router.get("/{dataset_id}/remeasurement-windows")
+def remeasurement_windows(
+    dataset_id: UUID,
+    limit: Annotated[int, Query(ge=1, le=100)] = 30,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    _user=Depends(current_user),
+):
+    return datasets.remeasurement_windows(dataset_id, limit, offset)

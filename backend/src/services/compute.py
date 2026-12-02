@@ -15,7 +15,9 @@ def process_one():
         job = runs.claim(conn)
         if job is None:
             return False
-        dataset = datasets.retrieve(conn, job["dataset_id"])
+        # FOR SHARE keeps a concurrent supplement waiting until this claim commits,
+        # so a run computes on the rows confirmed before it started.
+        dataset = datasets.retrieve(conn, job["dataset_id"], lock="share")
     report = None
     failure = None
     try:

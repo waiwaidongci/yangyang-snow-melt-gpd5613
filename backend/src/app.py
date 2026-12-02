@@ -60,6 +60,8 @@ def workflow():
         "observation": contract.Observation.model_json_schema(),
         "parameters": contract.Parameters.model_json_schema(),
         "handoff_rule": decision.RULE, "handoff_route": "/api/runs/{run_id}/release/slope-remeasurement-rounds",
+        "supplements_route": f"/api/{contract.RESOURCE}/{{dataset_id}}/supplements",
+        "remeasurement_windows_route": f"/api/{contract.RESOURCE}/{{dataset_id}}/remeasurement-windows",
     }
 
 
